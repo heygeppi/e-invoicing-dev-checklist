@@ -1,92 +1,102 @@
-# Comparatif 3 PDP — Point de départ pour développeurs (décembre 2026)
+# Comparatif PDP/PA — Point de départ pour développeurs qui intègrent la facturation électronique (décembre 2026)
 
-> ⚠️ **Disclaimer important** : Tarifs, SLA, endpoints API, fonctionnalités et conditions évoluent rapidement. **Vérifiez toujours auprès de la PDP avant tout engagement.** Ce tableau est un point de départ pour orienter votre recherche, pas un contrat ni une recommandation définitive.
+> ⚠️ **Disclaimer important** : Tarifs, SLA, endpoints API, fonctionnalités et conditions évoluent rapidement. **Vérifiez toujours auprès de la PDP/PA avant tout engagement.** Ce tableau est un point de départ pour orienter votre recherche, pas un contrat ni une recommandation définitive.
 
----
+## Ce que ce comparatif ne fait PAS (et pourquoi vous êtes ici)
 
-## Tableau comparatif
+Les comparateurs grand public (comparateur-efacturation.fr, comparateurfacturation.fr, Facturoscope, les sites des PA) répondent déjà bien à « **quelle PA choisir pour mon entreprise ?** ». C'est le bon réflexe pour un DAF, un expert-comptable ou un dirigeant.
 
-| Critère | **Chorus Pro** (Portail public / État) | **Generix** (PDP privée, SaaS) | **Tessi** (PDP privée, SaaS) |
-|---------|----------------------------------------|--------------------------------|------------------------------|
-| **Statut juridique** | Service public (DGFiP) | PDP agréée (immmatriculée) | PDP agréée (immmatriculée) |
-| **Modèle économique** | **Gratuit** (volume illimité) | Sur devis (souvent €/facture + abonnement) | Sur devis (souvent €/facture + abonnement) |
-| **API technique** | REST + SOAP (legacy, doc PDF) | REST moderne + Webhooks | REST + Webhooks |
-| **Documentation API** | PDF technique (pas OpenAPI/Swagger public) | Portail développeur + OpenAPI | Portail développeur + OpenAPI |
-| **Sandbox / Préprod** | ✅ Oui (chorus-pro.gouv.fr) | ✅ Oui | ✅ Oui |
-| **SDK officiel** | ❌ Non (exemples code dans doc PDF) | ✅ TypeScript / Java | ✅ TypeScript / Java |
-| **Support développeur** | Forum / Email (délai variable) | ✅ Dédié (Slack/Email/Phone) | ✅ Dédié (Slack/Email/Phone) |
-| **Formats supportés** | Factur-X, UBL 2.1, Peppol BIS 3.0 | Factur-X, UBL 2.1, Peppol BIS 3.0, XRechnung | Factur-X, UBL 2.1, Peppol BIS 3.0, XRechnung |
-| **Signature électronique** | Incluse (RGS** / eIDAS) | Incluse (eIDAS qualified) | Incluse (eIDAS qualified) |
-| **Gestion des erreurs EN 16931** | Codes standard + messages FR | Codes standard + explication détaillée | Codes standard + explication détaillée |
-| **Webhooks** | ⚠️ Limités (polling souvent nécessaire) | ✅ Complets (statut, réception, erreur) | ✅ Complets (statut, réception, erreur) |
-| **Annuaire Peppol (SMP)** | Intégré (annuaire national) | Propre SMP + annuaire Peppol | Propre SMP + annuaire Peppol |
-| **Onboarding** | Inscription en ligne (SIREN requis) | Commercial + technique (KYC) | Commercial + technique (KYC) |
-| **Délai mise en prod** | 1-2 jours (après validation SIREN) | 2-4 semaines (selon volume) | 2-4 semaines (selon volume) |
-| **Idéal pour** | • Petits volumes / budget 0<br>• B2G (marchés publics) obligatoires<br>• Tests / POC / MVP<br>• Entreprises sans PDP privée | • SaaS/ERP volume moyen (1k-100k factures/mois)<br>• Besoin support fort & réactif<br>• Intégration moderne (TypeScript SDK)<br>• Multi-pays (FR + EU) | • Grands comptes / volumes élevés<br>• Conformité renforcée (secteurs régulés)<br>• Accompagnement projet dédié<br>• Intégration complexe multi-flux |
-| **Points de vigilance** | • API legacy (SOAP) → wrapper nécessaire<br>• Webhooks limités → polling<br>• Support lent (service public)<br>• Pas de SDK → plus de code boilerplate | • Coût variable selon volume<br>• Engagement contractuel souvent 12-24 mois<br>• Dépendance fournisseur unique | • Coût variable selon volume<br>• Engagement contractuel souvent 12-24 mois<br>• Dépendance fournisseur unique |
-| **Lien sandbox / dev** | <https://chorus-pro.gouv.fr> | <https://www.generixgroup.com/fr/solutions/facturation-electronique/> | <https://www.tessi.eu/solutions/facturation-electronique/> |
-| **Contact commercial** | N/A (service public) | <https://www.generixgroup.com/fr/contact/> | <https://www.tessi.eu/contact/> |
+Ce repo répond à une question différente : **« comment je code mon intégration, par où je commence, et comment je valide avant de signer ? »** — pour un développeur SaaS/ERP/comptabilité. Concrètement :
 
----
+- **Checklist 10 points** d'implémentation (voir `CHECKLIST.md`)
+- **Stack npm recommandée** : générateurs Factur-X/UBL, validateurs EN 16931, SDKs Peppol (voir `STACK.md`)
+- **Critères développeur** dans le choix de la PA : qualité de l'API, sandbox, webhooks, SDK, docs OpenAPI
+- **Checklist avant signature** d'une PA privée (10 questions techniques)
 
-## Comment choisir ? (Arbre de décision rapide)
+Si vous cherchez un comparatif généraliste des PDP, utilisez l'annuaire officiel ou un comparateur public ; si vous cherchez à **implémenter**, ce repo est fait pour vous.
+
+## Tableau comparatif (critères développeur)
+
+| Critère | **Chorus Pro** (portail public / État) | **PDP privées SaaS** (ex. B2Brouter, Generix, Tessi, Complyance, etc. — 158+ immatriculées DGFiP) |
+|---------|----------------------------------------|--------------------------------|
+| **Statut juridique** | Service public (DGFiP) | PDP agréées (immatriculées DGFiP, ex-« PDP » → « PA » depuis la réforme de terminologie) |
+| **Modèle économique** | **Gratuit** (volume illimité) | Sur devis / par volume ; plans gratuits souvent limités (ex. 24 transactions/an) |
+| **API technique** | REST + SOAP (legacy, doc PDF) | REST + Webhooks ; certaines API multi-pays (B2Brouter, Clearvo, Complyance…) |
+| **Authentification API (2026-2027)** | **OAuth2 (migration en cours)** — fin de l'authentification par certificat numérique | Variable : API key, OAuth2 client-credentials, signature |
+| **Documentation développeur** | PDF technique (pas de Swagger public) | Guides développeur, OpenAPI, sandbox, exemples code |
+| **Sandbox / staging** | ✅ Oui (qas.facturation.chorus-pro.gouv.fr/annuaire) | ✅ Oui chez la plupart (B2Brouter sandbox sans engagement, etc.) |
+| **SDK officiel** | ❌ Non (exemples dans doc PDF) | ⚠️ Variable : SDKs chez certains, pas de SDK chez d'autres |
+| **Webhooks / statuts** | ⚠️ Limités (polling souvent nécessaire) | ✅ Complets chez les SaaS (dépôt → accepté/refusé/reçu) |
+| **Formats supportés** | Factur-X, UBL 2.1, Peppol BIS 3.0, CII/EN16931 | Factur-X, UBL 2.1, Peppol BIS 3.0, CII ; certains ajoutent XRechnung/ZUGFeRD (multi-pays) |
+| **e-reporting (DGFiP)** | ✅ Natif (déclaration fiscale intégrée) | ✅ Chez les PA qui intègrent le flux 10 / e-reporting (variable, à vérifier) |
+| **Annuaire Peppol (SMP)** | Intégré (annuaire national) | Propre SMP + annuaire Peppol, ou raccordement au national |
+| **Onboarding** | Inscription en ligne (SIREN requis) | Commercial + technique (KYC) ; certains onboarding API (B2Brouter eDocSync) |
+| **Idéal pour** | B2G (marchés publics), zéro budget, POC, volumes faibles | SaaS/ERP qui veulent une API moderne, webhooks, multi-pays, volume élevé |
+| **Points de vigilance** | API legacy (SOAP), pas de SDK, support lent | Coût variable, engagement 12-24 mois, dépendance fournisseur |
+
+> **Note de terminologie** : depuis la réforme, on parle de **Plateformes Agréées (PA)** ; le terme « PDP » (Plateforme de Dématérialisation Partenaire) reste usuel. L'annuaire officiel DGFiP recense **159 immatriculations (158 opérateurs) au 11/12/2026**.
+
+## Comment choisir ? (Arbre de décision — version développeur)
 
 ```
-┌─ Avez-vous un budget pour la PDP ? (€/facture + abonnement)
+┌─ Vous devez INTÉGRER la facturation électronique dans un logiciel ?
 │
-├─ NON → **Chorus Pro** (gratuit, illimité)
-│   └─ Acceptez-vous : API legacy, pas de SDK, support lent, polling ?
-│       ├─ OUI → Chorus Pro
-│       └─ NON → Vous avez besoin d'un budget (réévaluez)
+├─ Non → vous êtes au mauvais endroit : allez sur un comparateur grand public
 │
-└─ OUI → Besoin support dédié + SDK moderne + webhooks complets ?
-    │
-    ├─ Volume < 100k factures/mois, multi-pays EU → **Generix**
-    │
-    └─ Volume > 100k factures/mois, secteur régulé, accompagnement projet → **Tessi**
+└─ Oui →
+   │
+   ├─ Vous devez traiter des B2G (marchés publics) ou vous n'avez aucun budget
+   │   → Chorus Pro (gratuit, illimité) — acceptez le legacy (SOAP, polling)
+   │
+   ├─ Vous voulez une API moderne + webhooks + multi-pays EU
+   │   → PA privée SaaS avec API (ex. B2Brouter, Complyance, Clearvo, Generix, Tessi…)
+   │   → Demandez le devis, le plan sandbox, et vérifiez la checklist « avant signature »
+   │
+   └─ Vous voulez un outil de contrôle/qualité de vos factures AVANT envoi
+       → Voir STACK.md : @attestwire/en16931 (validation hors-ligne, SARIF, CI)
+       → Voir PDP-COMPARISON : sandbox pour tester en préprod
 ```
 
----
+## Autres PDP à connaître (non exhaustif)
 
-## Autres PDP à surveiller (liste non exhaustive)
+| PDP | Spécificité développeur | Lien |
+|-----|-------------------------|------|
+| **B2Brouter** | API REST multi-pays, sandbox gratuit, eDocSync (marque blanche éditeurs), PDP FR #0028 depuis 12/2025 | b2brouter.net |
+| **Complyance** | API facturation électronique, conformité FR | complyance.io |
+| **Clearvo** | API multi-pays (FR PDP + Peppol), sandbox sans engagement | clearvo.io |
+| **Sage** | Intégré Sage 100/1000, forte base installée FR | sage.com/fr-fr |
+| **Cegid** | Intégré Cegid Quadra/Loop, expert-comptables | cegid.com |
+| **Esker** | Automatisation P2P/O2C, gros volumes | esker.com |
+| **Fluxym** | Spécialiste Peppol, expertise technique | fluxym.com |
 
-| PDP | Spécificité | Lien |
-|-----|-------------|------|
-| **Sage** | Intégré à Sage 100/1000, forte base installées FR | <https://www.sage.com/fr-fr/facturation-electronique/> |
-| **Cegid** | Intégré Cegid Quadra/Loop, experts-comptables | <https://www.cegid.com/fr/solutions/facturation-electronique/> |
-| **Esker** | Automatisation P2P/O2C, gros volumes | <https://www.esker.com/fr/solutions/facturation-electronique/> |
-| **ITESOFT** | Capture + process, forte conformité | <https://www.itesoft.com/fr/facturation-electronique> |
-| **Fluxym** | Spécialiste Peppol, expertise technique | <https://www.fluxym.com/> |
-| **Tenor** (ex-Talentia) | ERP + facturation, mid-market | <https://www.tenor.software/> |
+> **Chorus Pro B2G (marchés publics) — migration OAuth2**
+> Chorus Pro bascule de l'authentification par **certificat numérique** vers **OAuth2**. Si vous intégrez Chorus Pro B2G en 2027, **assumez que c'est OAuth2** (jeton court + refresh). Consultez le calendrier de migration officiel sur [chorus-pro.gouv.fr/documentation-technique/](https://chorus-pro.gouv.fr/documentation-technique/).
+> Les flux B2B Peppol / PA privées ne sont pas impactées par cette migration.
 
-> La liste officielle des PDP immatriculées : <https://www.impots.gouv.fr/portail/facturation-electronique/pdp>
+> La liste officielle des PA immatriculées : <https://facturation.chorus-pro.gouv.fr/annuaire> (ou data.gouv.fr : jeu de données « Plateformes Agréées de facturation électronique (PA / ex-PDP) — annuaire DGFiP »).
 
----
-
-## Checklist avant de signer avec une PDP privée
+## Checklist avant de signer avec une PA privée (10 questions techniques)
 
 - [ ] **Devis écrit** : prix par facture (émission/réception), abonnement mensuel, volume inclus, dépassement
 - [ ] **SLA contractuel** : disponibilité API (99.9% ?), temps de réponse support, pénalités
-- [ ] **Portabilité** : comment récupérer vos factures / changer de PDP ? (export UBL/Factur-X complet)
+- [ ] **Portabilité** : comment récupérer vos factures / changer de PA ? (export UBL/Factur-X complet)
 - [ ] **Sandbox illimitée** : accès dev sans limite de temps, données de test réalistes
-- [ ] **SDK à jour** : versionnpm/GitHub, changelog, exemples TypeScript qui compilent
+- [ ] **SDK à jour** : versions npm/Python/Java, changelog, exemples TypeScript qui compilent
 - [ ] **Webhooks complets** : `accepted`, `rejected`, `error`, `received` + retry policy documentée
 - [ ] **Annuaire Peppol** : votre SMP géré par eux ? lookup destinataires inclus ?
 - [ ] **Conformité RGPD** : DPA signé, sous-traitants listés, transfert hors UE ?
 - [ ] **Réversibilité** : clause de sortie, délai, format de restitution des données
 - [ ] **Références clients** : 2-3 SaaS/ERP similaires au vôtre qui témoignent
 
----
-
 ## Méthodologie
 
 Ce comparatif est basé sur :
-- Documentation publique des 3 PDP (sites web, docs techniques accessibles)
-- Retours développeurs sur forums techniques (GitHub, dev.to, Stack Overflow)
-- Spécifications DGfip / Peppol officielles
+- Documentation publique des PDP/PA (sites web, docs techniques accessibles)
+- Annuaire officiel DGFiP + jeu de données open data data.gouv.fr
+- Spécifications DGFiP / Peppol officielles
 - **Pas d'appel commercial, pas de démo vendeur, pas de NDA.**
 
-**Date de dernière mise à jour :** 22 décembre 2026  
+**Date de dernière mise à jour :** 25 décembre 2026 (ajout : B2Brouter/Complyance/Clearvo, note PDP↔PA, annuaire officiel, différenciation développeur, migration OAuth2 Chorus Pro B2G)
 **Prochaine révision prévue :** 15 janvier 2027 (si demande prouvée)
 
 ---

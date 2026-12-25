@@ -1,0 +1,8 @@
+# Ignore les secrets et artefacts
+.env
+*.env
+node_modules/
+*.vsix
+*.tgz
+dist/
+build/
